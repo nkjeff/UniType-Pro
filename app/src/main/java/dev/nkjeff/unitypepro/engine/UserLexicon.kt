@@ -1,0 +1,33 @@
+package dev.nkjeff.unitypepro.engine
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+
+/** Stores only local usage counts. No sync or network code exists. */
+class UserLexicon(context: Context) : SQLiteOpenHelper(context, "user_lexicon.db", null, 1) {
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE phrases (pinyin TEXT NOT NULL, phrase TEXT NOT NULL, frequency INTEGER NOT NULL DEFAULT 1, PRIMARY KEY(pinyin, phrase))")
+    }
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+
+    fun learn(pinyin: String, phrase: String) {
+        if (pinyin.isBlank() || phrase.isBlank()) return
+        writableDatabase.execSQL(
+            "INSERT INTO phrases(pinyin, phrase, frequency) VALUES(?, ?, 1) " +
+                "ON CONFLICT(pinyin, phrase) DO UPDATE SET frequency = frequency + 1",
+            arrayOf(pinyin.lowercase(), phrase)
+        )
+    }
+
+    fun candidates(pinyin: String, limit: Int = 8): List<String> {
+        val result = mutableListOf<String>()
+        readableDatabase.rawQuery(
+            "SELECT phrase FROM phrases WHERE pinyin = ? ORDER BY frequency DESC LIMIT ?",
+            arrayOf(pinyin.lowercase(), limit.toString())
+        ).use { cursor ->
+            while (cursor.moveToNext()) result += cursor.getString(0)
+        }
+        return result
+    }
+}
