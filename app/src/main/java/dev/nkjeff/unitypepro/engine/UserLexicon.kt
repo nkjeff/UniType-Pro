@@ -13,11 +13,27 @@ class UserLexicon(context: Context) : SQLiteOpenHelper(context, "user_lexicon.db
 
     fun learn(pinyin: String, phrase: String) {
         if (pinyin.isBlank() || phrase.isBlank()) return
-        writableDatabase.execSQL(
-            "INSERT INTO phrases(pinyin, phrase, frequency) VALUES(?, ?, 1) " +
-                "ON CONFLICT(pinyin, phrase) DO UPDATE SET frequency = frequency + 1",
-            arrayOf(pinyin.lowercase(), phrase)
-        )
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.execSQL(
+                "UPDATE phrases SET frequency = frequency + 1 WHERE pinyin = ? AND phrase = ?",
+                arrayOf(pinyin.lowercase(), phrase)
+            )
+            if (android.database.DatabaseUtils.longForQuery(
+                    db,
+                    "SELECT changes()",
+                    null
+                ) == 0L) {
+                db.execSQL(
+                    "INSERT INTO phrases(pinyin, phrase, frequency) VALUES(?, ?, 1)",
+                    arrayOf(pinyin.lowercase(), phrase)
+                )
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     }
 
     fun candidates(pinyin: String, limit: Int = 8): List<String> {
