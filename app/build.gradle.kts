@@ -1,0 +1,15 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+android {
+    namespace = "dev.nkjeff.unitypepro"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "dev.nkjeff.unitypepro"
+        minSdk = 23
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+}
