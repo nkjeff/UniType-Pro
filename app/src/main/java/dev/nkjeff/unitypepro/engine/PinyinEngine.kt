@@ -133,7 +133,7 @@ class PinyinEngine {
                 .groupBy { it.text }
                 .values.map { group -> group.maxBy { it.score } }
                 .sortedByDescending { it.score }
-                .take(64).toMutableList()
+                .take(512).toMutableList()
         }
         return paths[0].map { it.text }.distinct().take(8)
     }
