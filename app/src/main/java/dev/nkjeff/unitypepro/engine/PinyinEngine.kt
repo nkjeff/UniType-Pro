@@ -63,7 +63,7 @@ class PinyinEngine {
         Entry("zaoan", "早安", 1000),
         Entry("wanan", "晚安", 1000),
         Entry("duoshao", "多少", 1000),
-        Entry("shimeshihou", "什么时候", 1100),
+        Entry("shenmeshihou", "什么时候", 1100),
         Entry("weilai", "未来", 1000),
         Entry("guoqu", "过去", 950),
         Entry("jintian", "今天", 1100),
