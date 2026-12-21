@@ -4,6 +4,7 @@ import android.inputmethodservice.InputMethodService
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.KeyEvent
 import android.widget.Button
 import android.widget.LinearLayout
@@ -34,7 +35,7 @@ class OfflineImeService : InputMethodService() {
     override fun onCreateInputView(): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(4, 6, 4, 6)
+            setPadding(dp(4), dp(6), dp(4), dp(6))
             setBackgroundColor(Color.rgb(235, 237, 241))
         }
         candidates = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -42,11 +43,11 @@ class OfflineImeService : InputMethodService() {
             isHorizontalScrollBarEnabled = false
             addView(candidates, FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
         }
-        root.addView(candidateScroll, LinearLayout.LayoutParams(-1, 48))
+        root.addView(candidateScroll, LinearLayout.LayoutParams(-1, dp(48)))
         listOf("qwertyuiop", "asdfghjkl", "zxcvbnm").forEach { row ->
             val line = LinearLayout(this).apply { gravity = Gravity.CENTER }
             row.forEach { ch -> line.addView(key(ch.toString()), weightParams()) }
-            root.addView(line, LinearLayout.LayoutParams(-1, 52))
+            root.addView(line, LinearLayout.LayoutParams(-1, dp(52)))
         }
         val bottom = LinearLayout(this).apply { gravity = Gravity.CENTER }
         bottom.addView(actionKey("中/英") { toggleMode() }, weightParams(1.2f))
@@ -55,13 +56,17 @@ class OfflineImeService : InputMethodService() {
         bottom.addView(actionKey("。") { commitPunctuation("。") }, weightParams())
         bottom.addView(actionKey("⌫") { backspace() }, weightParams(1.1f))
         bottom.addView(actionKey("回车") { enter() }, weightParams(1.2f))
-        root.addView(bottom, LinearLayout.LayoutParams(-1, 54))
+        root.addView(bottom, LinearLayout.LayoutParams(-1, dp(56)))
         refresh()
+        root.minimumHeight = dp(260)
+        root.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(260))
         return root
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
+
     private fun weightParams(weight: Float = 1f) = LinearLayout.LayoutParams(0, -1, weight).apply {
-        setMargins(2, 2, 2, 2)
+        setMargins(dp(2), dp(2), dp(2), dp(2))
     }
 
     private fun key(label: String) = actionKey(label) { typeChar(label) }
@@ -69,7 +74,7 @@ class OfflineImeService : InputMethodService() {
         text = label
         textSize = 16f
         isAllCaps = false
-        setPadding(0, 0, 0, 0)
+        setPadding(dp(2), dp(2), dp(2), dp(2))
         setOnClickListener { action() }
     }
 
@@ -163,7 +168,7 @@ class OfflineImeService : InputMethodService() {
         if (composing.isEmpty()) {
             candidates.addView(TextView(this).apply {
                 text = if (englishMode) "English · Offline" else "离线拼音 · 本地学习已启用"
-                setPadding(12, 8, 12, 8)
+                setPadding(dp(12), dp(8), dp(12), dp(8))
             })
             return
         }
@@ -172,7 +177,7 @@ class OfflineImeService : InputMethodService() {
             candidates.addView(TextView(this).apply {
                 text = word
                 textSize = 18f
-                setPadding(12, 8, 12, 8)
+                setPadding(dp(12), dp(8), dp(12), dp(8))
                 setOnClickListener { chooseCandidate(word) }
             })
         }
