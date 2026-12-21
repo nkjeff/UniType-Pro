@@ -39,7 +39,7 @@ class OfflineImeService : InputMethodService() {
         candidates = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val candidateScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
-            addView(candidates, HorizontalScrollView.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+            addView(candidates, HorizontalScrollView.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
         }
         root.addView(candidateScroll, LinearLayout.LayoutParams(-1, 48))
         listOf("qwertyuiop", "asdfghjkl", "zxcvbnm").forEach { row ->
