@@ -15,6 +15,7 @@ class OfflineImeService : InputMethodService() {
     private lateinit var userLexicon: UserLexicon
     private var composing = StringBuilder()
     private lateinit var candidates: LinearLayout
+    private var englishMode = false
 
     override fun onCreate() {
         super.onCreate()
@@ -36,9 +37,9 @@ class OfflineImeService : InputMethodService() {
         }
         val bottom = LinearLayout(this).apply { gravity = Gravity.CENTER }
         bottom.addView(actionKey("中/英") { toggleMode() }, weightParams(1.2f))
-        bottom.addView(actionKey("，") { typeChar(",") }, weightParams())
+        bottom.addView(actionKey("，") { commitPunctuation("，") }, weightParams())
         bottom.addView(actionKey("空格") { space() }, weightParams(3f))
-        bottom.addView(actionKey("。") { typeChar("。") }, weightParams())
+        bottom.addView(actionKey("。") { commitPunctuation("。") }, weightParams())
         bottom.addView(actionKey("删除") { backspace() }, weightParams(1.2f))
         root.addView(bottom, LinearLayout.LayoutParams(-1, 54))
         refresh()
@@ -59,6 +60,10 @@ class OfflineImeService : InputMethodService() {
     }
 
     private fun typeChar(value: String) {
+        if (englishMode) {
+            currentInputConnection?.commitText(value, 1)
+            return
+        }
         composing.append(value)
         currentInputConnection?.setComposingText(composing, 1)
         refresh()
@@ -70,7 +75,7 @@ class OfflineImeService : InputMethodService() {
             return
         }
         val pinyin = composing.toString()
-        val text = engine.best(pinyin)
+        val text = rankedCandidates(pinyin).firstOrNull() ?: pinyin
         currentInputConnection?.commitText(text, 1)
         userLexicon.learn(pinyin, text)
         composing.clear()
@@ -99,21 +104,34 @@ class OfflineImeService : InputMethodService() {
             currentInputConnection?.commitText(composing, 1)
             composing.clear()
         }
+        englishMode = !englishMode
         refresh()
     }
+
+    private fun commitPunctuation(value: String) {
+        if (composing.isNotEmpty()) {
+            currentInputConnection?.commitText(rankedCandidates(composing.toString()).firstOrNull() ?: composing.toString(), 1)
+            composing.clear()
+        }
+        currentInputConnection?.commitText(value, 1)
+        refresh()
+    }
+
+    private fun rankedCandidates(input: String): List<String> =
+        (userLexicon.candidates(input) + engine.candidates(input)).distinct()
 
     private fun refresh() {
         if (!::candidates.isInitialized) return
         candidates.removeAllViews()
         if (composing.isEmpty()) {
             candidates.addView(TextView(this).apply {
-                text = "离线拼音 · 本地学习已启用"
+                text = if (englishMode) "English · Offline" else "离线拼音 · 本地学习已启用"
                 setPadding(12, 8, 12, 8)
             })
             return
         }
         val input = composing.toString()
-        (userLexicon.candidates(input) + engine.candidates(input)).distinct().take(8).forEach { word ->
+        rankedCandidates(input).take(8).forEach { word ->
             candidates.addView(TextView(this).apply {
                 text = word
                 textSize = 18f
