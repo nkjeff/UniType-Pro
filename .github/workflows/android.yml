@@ -27,7 +27,7 @@ jobs:
             exit 1
           fi
       - name: Assemble debug APK
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: UniType-Pro-debug
