@@ -1,21 +1,28 @@
 # UniType Pro
 
-A fully offline Android IME project.
+A fully offline Android pinyin input-method prototype.
+
+## Current features
+- Android IME service with QWERTY input, Chinese/English toggle, candidate strip, backspace, punctuation, space and editor-action/enter handling.
+- Offline pinyin phrase segmentation and candidate ranking using a bundled starter vocabulary.
+- Local SQLite learning: selected pinyin/phrase pairs are stored on-device and ranked ahead of built-in candidates.
+- Minimum Android API 23; compiled against Android SDK 35.
 
 ## Privacy / networking
-- No `INTERNET` permission is declared in the manifest.
-- No cloud inference, analytics, telemetry, remote dictionary, or update check is implemented.
-- The starter keyboard and its seed lexicon run locally.
+- The app manifest does not declare `android.permission.INTERNET`.
+- No cloud inference, telemetry, analytics, remote dictionary, account, or online update code is included.
+- User phrase history stays in the app's local SQLite database.
 
 ## Build
-Open this repository in Android Studio (JDK 17, Android SDK 35) and build the `:app` debug variant.
+Open the project in Android Studio with JDK 17 and Android SDK 35, then build the `:app` debug variant. GitHub Actions also runs unit tests, verifies the manifest network-permission restriction, builds the debug APK, and publishes it as the `UniType-Pro-debug` workflow artifact.
 
-## Current status
-This is the first runnable scaffold, not yet a feature-complete replacement for UnimeType. The current seed lexicon is intentionally tiny. Next milestones:
-1. Import and validate a properly licensed Chinese pinyin dictionary.
-2. Implement segmentation, lattice search, and Viterbi ranking.
-3. Add local user phrase/frequency learning with SQLite.
-4. Add offline fuzzy-pinyin and full-width punctuation.
-5. Add optional on-device language-model support without network dependencies.
+## Known limitations
+This is an offline pinyin IME alpha, **not yet a production-grade AI keyboard**. The bundled dictionary is small and hand-curated; out-of-vocabulary input may remain as Latin text. It does not yet include a neural language model, fuzzy-pinyin correction, handwriting, voice input, numeric/symbol pages, or a large licensed dictionary corpus.
 
-Target: ARM64 Android, API 23+.
+Next milestones:
+1. Integrate a larger dictionary with a clearly compatible license and attribution.
+2. Improve syllable segmentation, contextual ranking, fuzzy pinyin and user-phrase management.
+3. Add optional on-device language-model inference with model files shipped locally and no network dependency.
+4. Test installation and IME behavior on Android 15/16 vendor ROMs and different editor fields.
+
+The runtime app is designed to work without network access; first-time Android Studio builds may still need to download standard build dependencies.
