@@ -19,7 +19,7 @@ class PinyinEngine {
         "ren" to listOf("人", "认", "任"),
         "gong" to listOf("工", "公", "功"),
         "zhi" to listOf("之", "知", "只", "直"),
-        "neng" to listOf("能", " néng"),
+        "neng" to listOf("能"),
         "jin tian" to listOf("今天"),
         "jintian" to listOf("今天"),
         "wo xiang" to listOf("我想"),
