@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.HorizontalScrollView
 import android.widget.TextView
 import dev.nkjeff.unitypepro.engine.PinyinEngine
 import dev.nkjeff.unitypepro.engine.UserLexicon
@@ -22,6 +23,12 @@ class OfflineImeService : InputMethodService() {
         userLexicon = UserLexicon(this)
     }
 
+    override fun onStartInput(attribute: android.view.inputmethod.EditorInfo?, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        composing.clear()
+        refresh()
+    }
+
     override fun onCreateInputView(): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -29,7 +36,11 @@ class OfflineImeService : InputMethodService() {
             setBackgroundColor(Color.rgb(235, 237, 241))
         }
         candidates = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        root.addView(candidates, LinearLayout.LayoutParams(-1, 48))
+        val candidateScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(candidates)
+        }
+        root.addView(candidateScroll, LinearLayout.LayoutParams(-1, 48))
         listOf("qwertyuiop", "asdfghjkl", "zxcvbnm").forEach { row ->
             val line = LinearLayout(this).apply { gravity = Gravity.CENTER }
             row.forEach { ch -> line.addView(key(ch.toString()), weightParams()) }
@@ -76,32 +87,31 @@ class OfflineImeService : InputMethodService() {
         }
         val pinyin = composing.toString()
         val text = rankedCandidates(pinyin).firstOrNull() ?: pinyin
-        currentInputConnection?.commitText(text, 1)
+        commitComposition(text + " ")
         userLexicon.learn(pinyin, text)
-        composing.clear()
-        refresh()
     }
 
     private fun chooseCandidate(word: String) {
         val pinyin = composing.toString()
-        currentInputConnection?.commitText(word, 1)
+        commitComposition(word)
         userLexicon.learn(pinyin, word)
-        composing.clear()
-        refresh()
     }
 
     private fun backspace() {
         if (composing.isNotEmpty()) {
             composing.deleteCharAt(composing.length - 1)
+            currentInputConnection?.setComposingText(composing, 1)
             if (composing.isEmpty()) currentInputConnection?.finishComposingText()
-            else currentInputConnection?.setComposingText(composing, 1)
             refresh()
         } else currentInputConnection?.deleteSurroundingText(1, 0)
     }
 
     private fun toggleMode() {
         if (composing.isNotEmpty()) {
-            currentInputConnection?.commitText(composing, 1)
+            val pinyin = composing.toString()
+            val word = rankedCandidates(pinyin).firstOrNull() ?: pinyin
+            currentInputConnection?.commitText(word, 1)
+            userLexicon.learn(pinyin, word)
             composing.clear()
         }
         englishMode = !englishMode
@@ -110,10 +120,19 @@ class OfflineImeService : InputMethodService() {
 
     private fun commitPunctuation(value: String) {
         if (composing.isNotEmpty()) {
-            currentInputConnection?.commitText(rankedCandidates(composing.toString()).firstOrNull() ?: composing.toString(), 1)
+            val pinyin = composing.toString()
+            val word = rankedCandidates(pinyin).firstOrNull() ?: pinyin
+            currentInputConnection?.commitText(word, 1)
+            userLexicon.learn(pinyin, word)
             composing.clear()
         }
         currentInputConnection?.commitText(value, 1)
+        refresh()
+    }
+
+    private fun commitComposition(text: String) {
+        currentInputConnection?.commitText(text, 1)
+        composing.clear()
         refresh()
     }
 
