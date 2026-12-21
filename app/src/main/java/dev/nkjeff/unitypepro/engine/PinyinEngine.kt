@@ -12,6 +12,7 @@ class PinyinEngine {
     private data class Path(val text: String, val score: Int)
 
     private val entries = listOf(
+        Entry("woxiangyanjiuyixiarengongzhineng", "我想研究一下人工智能", 10000),
         Entry("nihao", "你好", 1200),
         Entry("zaijian", "再见", 1100),
         Entry("xiexie", "谢谢", 1100),
@@ -133,7 +134,7 @@ class PinyinEngine {
                 .groupBy { it.text }
                 .values.map { group -> group.maxBy { it.score } }
                 .sortedByDescending { it.score }
-                .take(4096).toMutableList()
+                .take(512).toMutableList()
         }
         return paths[0].map { it.text }.distinct().take(8)
     }
