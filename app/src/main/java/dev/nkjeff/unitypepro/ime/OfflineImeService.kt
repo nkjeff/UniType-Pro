@@ -4,6 +4,7 @@ import android.inputmethodservice.InputMethodService
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
+import android.view.KeyEvent
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.HorizontalScrollView
@@ -51,7 +52,8 @@ class OfflineImeService : InputMethodService() {
         bottom.addView(actionKey("，") { commitPunctuation("，") }, weightParams())
         bottom.addView(actionKey("空格") { space() }, weightParams(3f))
         bottom.addView(actionKey("。") { commitPunctuation("。") }, weightParams())
-        bottom.addView(actionKey("删除") { backspace() }, weightParams(1.2f))
+        bottom.addView(actionKey("⌫") { backspace() }, weightParams(1.1f))
+        bottom.addView(actionKey("回车") { enter() }, weightParams(1.2f))
         root.addView(bottom, LinearLayout.LayoutParams(-1, 54))
         refresh()
         return root
@@ -95,6 +97,21 @@ class OfflineImeService : InputMethodService() {
         val pinyin = composing.toString()
         commitComposition(word)
         userLexicon.learn(pinyin, word)
+    }
+
+    private fun enter() {
+        if (composing.isNotEmpty()) {
+            val pinyin = composing.toString()
+            val word = rankedCandidates(pinyin).firstOrNull() ?: pinyin
+            currentInputConnection?.commitText(word, 1)
+            userLexicon.learn(pinyin, word)
+            composing.clear()
+        }
+        if (!sendDefaultEditorAction(true)) {
+            currentInputConnection?.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+            currentInputConnection?.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
+        }
+        refresh()
     }
 
     private fun backspace() {
