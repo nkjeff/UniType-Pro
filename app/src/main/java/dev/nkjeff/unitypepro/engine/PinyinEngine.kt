@@ -122,7 +122,7 @@ class PinyinEngine {
                 if (!key.startsWith(entry.pinyin, i)) continue
                 val next = i + entry.pinyin.length
                 for (tail in paths[next]) {
-                    possible += Path(entry.text + tail.text, entry.weight + tail.score)
+                    possible += Path(entry.text + tail.text, entry.weight + (entry.pinyin.length * 40) + tail.score)
                 }
             }
             // Preserve a visible fallback for unknown syllable sequences.
@@ -133,7 +133,7 @@ class PinyinEngine {
                 .groupBy { it.text }
                 .values.map { group -> group.maxBy { it.score } }
                 .sortedByDescending { it.score }
-                .take(512).toMutableList()
+                .take(4096).toMutableList()
         }
         return paths[0].map { it.text }.distinct().take(8)
     }
